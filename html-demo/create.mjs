@@ -19,8 +19,9 @@ function checkTarget(target, files) {
     ? realAncestor.toLowerCase() === ancestor.toLowerCase() : realAncestor === ancestor;
   requireValue(sameAncestor, 'Project ancestor resolves through a link');
   requireValue(!fs.lstatSync(target, {throwIfNoEntry: false})?.isSymbolicLink(), 'Project target is a link');
-  requireValue(![WORKSPACE, path.dirname(path.dirname(SOURCE))].includes(target) &&
-    ![SOURCE, F2S].some(source => target === source || target.startsWith(source + path.sep)), 'Choose a project directory outside framework sources');
+  const relative = path.relative(WORKSPACE, target);
+  const outsideModule = relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative);
+  requireValue(outsideModule && target !== path.dirname(path.dirname(SOURCE)), 'Choose a project directory outside the module');
   for (const file of files) {
     const output = path.join(target, file);
     requireValue(!fs.lstatSync(output, {throwIfNoEntry: false}), 'Refusing overwrite: ' + file);

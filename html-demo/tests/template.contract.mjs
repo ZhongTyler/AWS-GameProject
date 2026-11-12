@@ -12,6 +12,12 @@ import {candidatePath, hashBytes, readConfig, snapshotSources, verifyCandidate, 
   from '../template/project/maintenance/build-support.mjs';
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+test('project creation refuses a directory inside the published module', () => {
+  const target = path.resolve(source, '../forbidden-project');
+  assert.throws(() => createHtmlDemo(target, 'Forbidden', true), /outside the module/);
+  assert.equal(fs.existsSync(target), false);
+});
 const base = path.join(os.tmpdir(), 'aws-html-demo-template-tests');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 fs.mkdirSync(base, {recursive: true});
