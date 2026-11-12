@@ -45,3 +45,7 @@ flowchart LR
 <!-- module-panorama:end -->
 
 The [AWS overview](https://github.com/ZhongTyler/AgentWorkSpace) presents the full module network. This module retains original third-party notices and the reviewed 1.30.0 source record. Independent module versioning starts at 2.0.0.
+
+## 2.1.0 additions
+
+The Godot maintenance template is 0.2.21, with an independent art workbench and replacement candidates. The HTML template 0.3.0 includes a locked source/build scaffold and fixed MIT project-state support, so it works without FromDemoToSpec. Create it using `node html-demo/create.mjs --project <new-project> --name <name> --apply`. Review existing project customizations before selectively upgrading.

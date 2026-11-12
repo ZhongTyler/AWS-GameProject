@@ -44,3 +44,5 @@
 ## 脱离模板库后使用
 
 本项目是独立副本，不需要模板库在运行时存在。GamePresentation、FromDemoToSpec、Knowledge、Research、GameAnalysisDecision、Skills 和 Tools 都是可选支持；按实际宿主导航定位已安装模块或经过审阅的替代流程，不把名称相似当作接口兼容。资源合同未配置时可保全和检查已有材料；真正发布资源前另行确认可达合同、授权和验证。
+
+美术资源工作台由[独立模块](../assets/workbench/README.md)维护。工作台自身增删改、安装/导出、审计与检查沿模块合同；项目health-check聚合模块checkWorkbench结果，目录内部完整性与说明链接由模块核对。

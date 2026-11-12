@@ -1,0 +1,8 @@
+{
+  "id": "html-demo",
+  "version": "0.3.0",
+  "lifecycle": "single-file",
+  "node_major_minimum": 20,
+  "node_requirement": "^20.19.0 || >=22.12.0",
+  "status": "scaffold-validated; first real project consumption pending"
+}

@@ -1,23 +1,16 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
-import { auditAtlas } from "./audit-asset-atlas.mjs";
-import { checkAtlas } from "./asset-atlas-store.mjs";
+import { checkWorkbench } from "../../assets/workbench/scripts/health-check.mjs";
 import { checkStatus } from "./check-status.mjs";
 import { checkDecisionReception } from "./check-decision-reception.mjs";
 import { checkBuildLayout } from "./check-build-layout.mjs";
-import { checkAssets, inside } from "./check-assets.mjs";
+import { inside } from "./check-assets.mjs";
 const root = path.resolve(process.argv[2] || process.cwd());
 const configPath = path.join(root, "maintenance", "project-config.json");
 const errors = [];
 const warnings = [];
 errors.push(...checkStatus(root).errors);
-errors.push(...checkAtlas(root).errors);
-try {
-  const audit = auditAtlas(root);
-  errors.push(...audit.errors.map(e => `${e.code}: ${e.asset_id || e.path || "project"} ${e.message}`));
-  warnings.push(...audit.warnings.map(w => `${w.code}: ${w.count || ""} ${w.message}`));
-} catch (error) { errors.push("Asset audit: " + error.message); }
 errors.push(...checkBuildLayout(root));
 const reception = checkDecisionReception(root);
 errors.push(...reception.errors); warnings.push(...reception.warnings);
@@ -30,7 +23,7 @@ try { config = JSON.parse(read(configPath)); } catch (error) { console.error(`ER
 const engineDirectory = config.engine?.directory;
 if (typeof engineDirectory !== "string" || !engineDirectory || path.isAbsolute(engineDirectory) || engineDirectory.includes("..")) errors.push("engine.directory must be a non-empty relative path without '..'");
 try { inside(root, engineDirectory); } catch (e) { console.error(e.message); process.exit(1); }
-const assetResult = checkAssets(root, config);
+const assetResult = checkWorkbench(root);
 errors.push(...assetResult.errors); warnings.push(...assetResult.warnings);
 if (assetResult.counts) console.log("Asset inventory: " + JSON.stringify(assetResult.counts));
 const excluded = new Set(config.maintenance?.excluded_directories || []);

@@ -1,0 +1,13 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #242a30;
+  background: #f5f3ed;
+  color-scheme: light;
+}
+body { margin: 0; }
+#app { max-width: 960px; margin: 12vh auto; padding: 24px; }
+h1 { font-size: clamp(24px, 5vw, 40px); }
+p { line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

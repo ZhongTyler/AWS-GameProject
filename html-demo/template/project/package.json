@@ -1,0 +1,22 @@
+{
+  "name": "html-demo-project",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "node scripts/build.mjs build",
+    "verify": "node scripts/build.mjs verify",
+    "select": "node scripts/build.mjs select",
+    "check": "node maintenance/health.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:build": "node tests/build.integration.mjs"
+  },
+  "devDependencies": {
+    "vite": "7.3.8",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

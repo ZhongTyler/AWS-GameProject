@@ -28,3 +28,7 @@
 [archive-atlas-media.mjs](archive-atlas-media.mjs)预览未归属媒体归档范围，显式--archive才追加索引。保留原件和catalog，按输入版本拒绝并发覆盖。
 
 [audit-asset-atlas.mjs](audit-asset-atlas.mjs)只读核对登记语义、来源、复用、状态和消费者覆盖，支持--output，health-check调用同一函数。[test-atlas-audit.mjs](test-atlas-audit.mjs)使用隔离夹具验证错误能被发现，运行node maintenance/scripts/test-atlas-audit.mjs。
+
+登记核对同时检查use_context具体使用位置、依据文件/登记事件、代码片段、参考误入队列及内容到实际表现的mapping。映射支持共用资源，新增内容与陈旧映射都须处理。
+
+本目录中asset-atlas、audit-asset-atlas、archive-atlas-media、check-assets、check-releases及相关测试只保留旧命令/导入的兼容入口。实现、健康检查和维护归[工作台模块](../../assets/workbench/README.md)，宿主health-check统一消费checkWorkbench结果。

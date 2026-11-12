@@ -73,6 +73,10 @@ def plan(target, name, identity, engine, bundle=ROOT):
             config['maintenance']['managed_roots'] = [engine if x == 'Game' else x for x in config['maintenance']['managed_roots']]
             config['template']['inventory_sha256'] = digest(text_bytes(manifest_path))
             data = (json.dumps(config, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+        elif rel.parts[:2] == ('assets', 'workbench'):
+            # The independently versioned module keeps its own reviewed bytes.
+            # Host identity and engine names enter through its project adapter.
+            pass
         else:
             content = data.decode('utf-8').replace('__PROJECT_NAME__', name).replace('__PROJECT_ID__', identity)
             if engine != 'Game':

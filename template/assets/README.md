@@ -22,3 +22,5 @@
 [页面需求](atlas-pages.json)按系统和页面登记状态条件、控件组合及资源关系。
 
 [媒体归档索引](atlas-media-archive.json)保留历史媒体路径、哈希和时间，在图册变更记录中按需搜索查阅。
+
+- [workbench/](workbench/README.md)：可独立安装的美术资源工作台，自行维护界面、脚本、审计、健康检查和模块合同。

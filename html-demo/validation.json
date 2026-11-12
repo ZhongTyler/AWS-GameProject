@@ -1,0 +1,8 @@
+{
+  "template": {
+    "id": "html-demo",
+    "version": "0.3.0"
+  },
+  "scope": "Portable template contract and synthetic fixtures. Actual release receipts are recorded with AWS 2.1.0 validation.",
+  "real_game_acceptance": "not_established_by_template_tests"
+}

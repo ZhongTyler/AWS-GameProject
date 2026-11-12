@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "game-project",
   "name": "GameProject",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "repository": "https://github.com/ZhongTyler/AWS-GameProject.git",
   "payload": ".",
   "entrypoints": {
@@ -11,9 +11,10 @@
     "manager": ".module/module_manager.py"
   },
   "runtime": [
-    "Python 3.10+",
-    "Godot for engine execution",
-    "Node.js for asset atlas"
+    "Python 3.10+ for project workspace creation",
+    "Node.js 20+ for maintenance and the art workbench",
+    "Node.js ^20.19.0 or >=22.12.0 for HTML builds",
+    "Godot for optional engine execution"
   ],
   "provides": [
     "game-project-workspace"
@@ -69,7 +70,7 @@
       "schema_version": 1,
       "id": "fromdemotospec",
       "name": "FromDemoToSpec",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "repository": "https://github.com/ZhongTyler/AWS-FromDemoToSpec.git",
       "purpose": "Develop playable prototypes and evidence-based production handoffs.",
       "interfaces": [
@@ -82,7 +83,7 @@
       "schema_version": 1,
       "id": "game-analysis-decision",
       "name": "GameAnalysisDecision",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "repository": "https://github.com/ZhongTyler/AWS-GameAnalysisDecision.git",
       "purpose": "Analyze game evidence and conditional design decisions.",
       "interfaces": [
@@ -134,7 +135,7 @@
       "schema_version": 1,
       "id": "research",
       "name": "Research",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "repository": "https://github.com/ZhongTyler/AWS-Research.git",
       "purpose": "Collect sources and compile traceable studies and reader navigation.",
       "interfaces": [
@@ -147,7 +148,7 @@
       "schema_version": 1,
       "id": "skills",
       "name": "Skills",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "repository": "https://github.com/ZhongTyler/AWS-Skills.git",
       "purpose": "Select individual agent methods without enabling the whole library.",
       "interfaces": [
@@ -181,7 +182,7 @@
     "protocol": 1,
     "source": "https://github.com/ZhongTyler/AgentWorkSpace/tree/main/scripts",
     "files": {
-      "module_manager.py": "bfa0d8c7ea6efda126b7a8c656409875994b4bd1256e6d90f5d75652a9aca2b0",
+      "module_manager.py": "faa9380a65ad962b51a22ba960b3f3a28a32c2afa2953498102aafb9aa6dda86",
       "module_docs.py": "b0d9cf2aaba187d14be679de61f16c3dfc9c8346ff4739d176fa58983ab7ae65"
     }
   }

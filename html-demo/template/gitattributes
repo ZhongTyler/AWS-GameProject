@@ -1,0 +1,2 @@
+# Preserve source, evidence and build bytes for SHA-256 verification across clones.
+* -text

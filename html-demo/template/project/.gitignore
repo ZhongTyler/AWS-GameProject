@@ -1,0 +1,9 @@
+node_modules/
+/.local/
+/builds/.tmp/
+/builds/failed/
+*.log
+*.tmp
+.env
+.env.*
+!.env.example

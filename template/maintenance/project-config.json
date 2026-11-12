@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template": {
     "name": "godot-project",
-    "version": "0.2.11"
+    "version": "0.2.21"
   },
   "project": {
     "id": "__PROJECT_ID__",
@@ -27,7 +27,8 @@
       ".git",
       ".godot",
       ".import",
-      "node_modules"
+      "node_modules",
+      "assets/workbench"
     ],
     "generated_directories": [
       "builds/windows/packages"
