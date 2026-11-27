@@ -59,8 +59,6 @@ export function checkGitMedia(root,{base=null}={}) {
       }
       return JSON.parse(bytes.toString());
     };
-    const catalog=read(assets+'/catalog.json');
-    const policy=read(assets+'/git-media-policy.json',defaultPolicy);
     let candidates;
     if (base) {
       // Include files introduced and deleted in intermediate commits too.
@@ -73,11 +71,18 @@ export function checkGitMedia(root,{base=null}={}) {
       const changed=git(['diff','--cached','--name-only','--relative','-z','--diff-filter=ACMR','--','.']).toString().split('\0').filter(name=>media.test(name));
       candidates=changed.map(name=>({path:name,oid:git(['rev-parse',':'+prefix+name]).toString().trim()}));
     }
+    // A new project can live inside an existing repository before its first add.
+    // With no selected media there are no transferred objects to admit; do not
+    // require a catalog snapshot that has never been indexed.
+    if (!candidates.length) return {errors:[],warnings:[],files:0,unique_objects:0,bytes:0,
+      largest:[],scope:base?'history-range':'staged',base,catalog_checked:false};
+    const catalog=read(assets+'/catalog.json');
+    const policy=read(assets+'/git-media-policy.json',defaultPolicy);
     const rows=candidates.map(row=>{
       const content=git(['cat-file','blob',row.oid]);
       return {...row,bytes:content.length,sha256:crypto.createHash('sha256').update(content).digest('hex')};
     });
-    return {...evaluateMedia(rows,catalog,policy,assets),warnings:[],scope:base?'history-range':'staged',base};
+    return {...evaluateMedia(rows,catalog,policy,assets),warnings:[],scope:base?'history-range':'staged',base,catalog_checked:true};
   } catch(error) { return {errors:[error.message],warnings:[]}; }
 }
 

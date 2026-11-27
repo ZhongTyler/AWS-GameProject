@@ -42,6 +42,19 @@ try {
   assert.equal(range.files,1,'range retains intermediate deleted media');
   assert(range.errors.some(e=>e.startsWith('large media')));
   console.log('PASS 5 isolated Git snapshot/history assertions');
+  const nested=path.join(temporary,'new-project');
+  fs.mkdirSync(path.join(nested,'assets/workbench'),{recursive:true});
+  fs.mkdirSync(path.join(nested,'assets/work'),{recursive:true});
+  fs.writeFileSync(path.join(nested,'assets/workbench/project.json'),JSON.stringify({project:{id:'new',name:'New'},assets:{directory:'assets'}}));
+  fs.writeFileSync(path.join(nested,'assets/catalog.json'),JSON.stringify({assets:[]}));
+  const empty=checkGitMedia(nested);
+  assert.deepEqual(empty.errors,[],'untracked new project with no indexed media is valid');
+  assert.equal(empty.catalog_checked,false,'no catalog snapshot was checked');
+  assert.equal(checkGitMedia(nested,{base}).files,0,'ancestor media outside project prefix is excluded');
+  fs.writeFileSync(path.join(nested,'assets/work/new.png'),Buffer.from('fixture media'));
+  git(['add','new-project/assets/work/new.png']);
+  assert(checkGitMedia(nested).errors.some(e=>e.includes('commit snapshot needs assets/catalog.json')),'indexed media still require an indexed catalog');
+  console.log('PASS 4 nested untracked project and staged-media protection assertions');
 } finally {
   if(path.dirname(temporary)!==os.tmpdir() || !path.basename(temporary).startsWith('atlas-git-media-')) throw Error('unsafe fixture cleanup');
   fs.rmSync(temporary,{recursive:true,force:true});
