@@ -82,6 +82,15 @@ try {
   const created=readAtlas(root).assets.find(a=>a.id==='new.need');
   assert.equal(created.atlas.use_context.place,'新页面的确认按钮');
   assert(!auditAtlas(root).errors.some(e=>e.asset_id===created.id&&e.code==='use-evidence-missing'));checks++;
+  const future=structuredClone(procedural);future.stage='ready';future.atlas.registration_role='demand';future.atlas.demand_stage='clarify';future.atlas.dynamic='方案阶段确认表现范围，已有程序入口保留为参考';future.consumers=[{path:'Game/feedback.gd',kind:'procedural-runtime'}];write([future]);
+  assert.equal(readAtlas(root).assets[0].has_resource,false);assert(auditAtlas(root).expected_views.demands.includes(future.id));checks++;
+  future.atlas.registration_role='procedural';write([future]);assert.equal(readAtlas(root).assets[0].has_resource,false);checks++;future.atlas.demand_stage='working';write([future]);assert.equal(readAtlas(root).assets[0].has_resource,true);checks++;
+  const historical=structuredClone(asset);historical.atlas.registration_role='historical';historical.atlas.demand_stage='archived';write([historical]);
+  const oldView=readAtlas(root),oldVersion=oldView.assets[0].versions[0];
+  const archivedCatalog=JSON.parse(fs.readFileSync(path.join(root,'assets/catalog.json'),'utf8'));
+  archivedCatalog.atlas.reviews=[{asset_id:historical.id,version_id:oldVersion.id,version_key:oldVersion.key,decision:'revise',note:'保留历史返修意见'}];
+  fs.writeFileSync(path.join(root,'assets/catalog.json'),JSON.stringify(archivedCatalog));
+  assert.equal(readAtlas(root).assets[0].demand_stage,'archived');assert(!auditAtlas(root).expected_views.reviews.includes(historical.id));checks++;
   write([asset]);
   assert.throws(()=>changeAtlas(root,readAtlas(root).revision,{operation:'curate',patches:[{asset_id:asset.id,atlas:{gates:{}}}]}),/越界/);
   assert.equal(hash(fs.readFileSync(path.join(root,'assets/catalog.json'))),hash(before));checks++;

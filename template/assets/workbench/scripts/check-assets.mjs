@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {inspectReleases} from './check-releases.mjs';
+import {readExternalMedia} from './external-media.mjs';
 
 const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 import {inside} from './project.mjs';
@@ -11,13 +12,15 @@ export function checkAssets(root, config) {
   const errors = [], warnings = [], checked = new Set(), receipts = new Map();
   const attempt = fn => { try { fn(); } catch (e) { errors.push(e.message); } };
   const file = rel => { const p = inside(root, rel); if (!fs.statSync(p).isFile()) throw Error(`not a file: ${rel}`); return p; };
-  const evidence = (items, label) => { if (!Array.isArray(items) || !items.length) throw Error(`missing evidence: ${label}`); items.forEach(file); };
+  const evidenceFile = rel => { if (!external.isMissingPath(rel)) file(rel); };
+  const evidence = (items, label) => { if (!Array.isArray(items) || !items.length) throw Error(`missing evidence: ${label}`); items.forEach(evidenceFile); };
   const hash = (rel, expected) => { if (!/^[a-f0-9]{64}$/.test(expected || '') || digest(file(rel)) !== expected) throw Error(`hash mismatch: ${rel}`); };
-  let base, engine, catalog;
+  let base, engine, catalog, external;
   try {
     base = config.assets?.directory;
     engine = config.engine?.directory;
     inside(root, base); if (engine) inside(root, engine);
+    external = readExternalMedia(root, base);
     const a = base.toLowerCase(), b = engine?.toLowerCase();
     if (b && (a === b || a.startsWith(b + '/') || b.startsWith(a + '/'))) throw Error('assets/engine directories overlap');
     if (config.assets.contract_version !== 1) throw Error('unsupported assets contract');
@@ -45,7 +48,7 @@ export function checkAssets(root, config) {
       if (!['pending','pass','fail'].includes(gate?.status)) throw Error(`invalid ${key} gate: ${a.id}`);
       if (gate.status !== 'pending') evidence(gate.evidence, `${a.id}/${key}`);
       else if (!Array.isArray(gate.evidence)) throw Error(`missing pending evidence list: ${a.id}`);
-      else gate.evidence.forEach(file);
+      else gate.evidence.forEach(evidenceFile);
       if (a.stage === 'ready' && gate.status !== 'pass') throw Error(`ready without ${key} pass: ${a.id}`);
     }
     if (!['planned','vendor','generated','custom','procedural'].includes(a.source?.kind) || typeof a.source.version !== 'string' || !Array.isArray(a.source.files)) throw Error(`invalid source: ${a.id}`);

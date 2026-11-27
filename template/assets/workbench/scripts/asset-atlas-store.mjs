@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { inside, loadConfig } from './project.mjs';
+import {readExternalMedia} from './external-media.mjs';
 export const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 export const mediaTypes = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.ogg', '.wav', '.mp3', '.mp4', '.webm', '.ttf', '.otf']);
 export const demandStages = ['clarify', 'queued', 'working', 'self-review', 'producer-review', 'revise', 'accepted', 'archived'];
@@ -45,6 +46,7 @@ export function versionKey(version) {
 export function readAtlas(root) {
   const config = loadConfig(root);
   const base = config.assets.directory;
+  const external = readExternalMedia(root, base);
   const catalogPath = inside(root, base + '/catalog.json');
   const bytes = fs.readFileSync(catalogPath);
   const catalog = JSON.parse(bytes);
@@ -123,10 +125,15 @@ export function readAtlas(root) {
     const unique = versions.filter(v => !seen.has(v.id) && seen.add(v.id)).map(v => {
       const key = versionKey(v);
       const reviews = state.reviews.filter(r => r.asset_id === asset.id && r.version_key === key);
+      const verified = v.files.every(validFile);
+      let mediaState = 'invalid';
+      if (verified) mediaState = v.files.some(external.contains) ? 'restored' : 'ready';
+      else if (v.files.every(f => validFile(f) || external.isMissing(f))) mediaState = 'external';
       return {
         ...v,
         key,
-        verified: v.files.every(validFile),
+        verified,
+        media_state:mediaState,
         reviews,
         decision: reviews.at(-1)?.decision || 'pending'
       };
@@ -149,7 +156,8 @@ export function readAtlas(root) {
       category: pages.some(p => p.states.some(s => s.asset_id === asset.id)) ? '页面' : categoryFor(asset),
       versions: unique,
       current_version: current?.id || null,
-      demand_stage: ['revise', 'rejected'].includes(visual) ? 'revise' : visual === 'adopted' ? 'accepted' : stage,
+      demand_stage: stage === 'archived' ? stage : ['revise', 'rejected'].includes(visual) ? 'revise' : visual === 'adopted' ? 'accepted' : stage,
+      has_resource: unique.some(version => version.files.length) || (asset.atlas?.registration_role !== 'demand' && !['clarify','queued'].includes(asset.atlas?.demand_stage) && (asset.consumers.some(consumer => consumer.kind === 'procedural-runtime') || (asset.source.kind === 'procedural' && asset.stage === 'ready'))),
       installation: actual.length ? actual.every(x => x.verified) ? 'installed' : 'drift' : asset.consumers.some(c => c.kind === 'procedural-runtime') ? 'procedural-reference' : 'not-installed',
       installed: actual,
       evidence
@@ -162,7 +170,9 @@ export function readAtlas(root) {
   const known = new Set(assets.flatMap(a => a.versions.flatMap(v => v.files.map(f => f.path))));
   const media = filesUnder(root, base).filter(p => mediaTypes.has(path.extname(p).toLowerCase()));
   const unassigned = media.filter(p => !known.has(p));
-  for (const a of assets) for (const v of a.versions) if (!v.verified) warnings.push(a.id + ' / ' + v.id + ' 文件缺失或内容已变');
+  for (const a of assets) for (const v of a.versions) {
+    if (!v.verified && (v.media_state !== 'external' || v.id === a.current_version)) warnings.push(a.id + ' / ' + v.id + ' 文件缺失或内容已变');
+  }
   return {
     revision: hash(bytes),
     project: config.project,
@@ -172,6 +182,12 @@ export function readAtlas(root) {
     demandStages,
     unassigned,
     warnings,
+    external_media: {
+      archive_id:external.archive_id,
+      recovery:external.recovery,
+      missing_files:external.files.filter(external.isMissing),
+      declared_files:external.files.length
+    },
     media_count: media.length,
     base,
     engine: config.engine.directory,
@@ -182,6 +198,7 @@ export function checkAtlas(root) {
   const errors = [];
   try {
     const view = readAtlas(root);
+    const external = readExternalMedia(root, view.base);
     errors.push(...view.warnings);
     const archive = JSON.parse(fs.readFileSync(inside(root, view.base + '/atlas-media-archive.json'), 'utf8'));
     if (archive.schema_version !== 1 || !Array.isArray(archive.files)) throw Error('媒体归档格式无效');
@@ -190,7 +207,7 @@ export function checkAtlas(root) {
       if (typeof file.path !== 'string' || !file.path.startsWith(view.base + '/') || archivedPaths.has(file.path) || !/^[a-f0-9]{64}$/.test(file.sha256) || !Number.isFinite(Date.parse(file.archived_at))) throw Error('媒体归档身份或哈希无效');
       archivedPaths.add(file.path);
       const actual = inside(root, file.path);
-      if (!fs.existsSync(actual) || hash(fs.readFileSync(actual)) !== file.sha256) errors.push('归档媒体缺失或内容变化 ' + file.path);
+      if (!external.isMissing(file) && (!fs.existsSync(actual) || hash(fs.readFileSync(actual)) !== file.sha256)) errors.push('归档媒体缺失或内容变化 ' + file.path);
     }
     const ids = new Set(view.assets.map(a => a.id));
     const pages = JSON.parse(fs.readFileSync(inside(root, view.base + '/atlas-pages.json'), 'utf8'));
@@ -234,6 +251,7 @@ export function checkAtlas(root) {
       errors,
       assets: view.assets.length,
       versions: view.assets.reduce((n, a) => n + a.versions.length, 0),
+      external_media:view.external_media,
       unassigned: view.unassigned.length
     };
   } catch (error) {

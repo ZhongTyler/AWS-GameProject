@@ -470,13 +470,18 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
   "'": '&#39;'
 })[c]);
 const url = file => '/file?path=' + encodeURIComponent(file);
-const link = file => isImage(file) ? `<button class="file-preview" data-file="${esc(file)}"><img loading="lazy" src="${url(file)}" alt="${esc(file.split('/').at(-1))}"><span>${esc(file.split('/').at(-1))}</span></button>` : `<button class="file-link" data-file="${esc(file)}">${esc(file)}</button>`;
+function link(file) {
+  if (data?.external_media?.missing_files?.some(row => row.path === file)) return `<span>${esc(file)} · 已外置，待恢复</span>`;
+  if (isImage(file)) return `<button class="file-preview" data-file="${esc(file)}"><img loading="lazy" src="${url(file)}" alt="${esc(file.split('/').at(-1))}"><span>${esc(file.split('/').at(-1))}</span></button>`;
+  return `<button class="file-link" data-file="${esc(file)}">${esc(file)}</button>`;
+}
 function tell(text) {
   $('#notice').textContent = text;
   $('#notice').hidden = false;
   setTimeout(() => $('#notice').hidden = true, 6500);
 }
 async function load() {
+  document.body.dataset.loading="true";
   const response = await fetch('/api/state');
   if (!response.ok) throw Error('项目资料读取失败');
   data = await response.json();
@@ -505,6 +510,7 @@ async function load() {
     if (!asset || !needsReview(asset) || !current(asset)?.verified || current(asset)?.key !== selection.version_key) selectedReviews.delete(id);
   }
   render();
+  document.body.dataset.loading="false";
 }
 async function save(action) {
   const response = await fetch('/api/change', {
@@ -531,6 +537,7 @@ function isImage(file) {
   return /\.(png|jpe?g|gif|webp|svg)$/i.test(file);
 }
 function previewFile(asset, version) {
+  if (version?.media_state === 'external') return undefined;
   const files = version?.files || [];
   return files.find(f => isImage(f.path)) || files.find(f => /\.(wav|ogg|mp3|mp4|webm|ttf|otf)$/i.test(f.path));
 }
@@ -540,7 +547,7 @@ function thumbnail(asset) {
   return file && isImage(file.path) ? `<img loading="lazy" src="${url(file.path)}" alt="${esc(asset.name)}">` : `<span>${file ? esc(asset.category) + ' · 可播放／查看' : placeholder}</span>`;
 }
 function hasResource(asset) {
-  return asset.versions.some(v => v.files.length) || asset.consumers.some(c => c.kind === 'procedural-runtime') || (asset.source.kind === 'procedural' && asset.stage === 'ready');
+  return asset.versions.some(v => v.files.length) || (asset.atlas?.registration_role !== 'demand' && !['clarify','queued'].includes(asset.atlas?.demand_stage) && (asset.consumers.some(c => c.kind === 'procedural-runtime') || (asset.source.kind === 'procedural' && asset.stage === 'ready')));
 }
 function progressLabel(asset) {
   if (asset.atlas?.use_context?.scope === 'authoring') return '制作参考';
@@ -652,11 +659,11 @@ function bindCards() {
 }
 function render() {
   $('#navigation').innerHTML = Object.entries(tabs).map(([id, name]) => `<button data-tab="${id}" aria-pressed="${tab === id}">${name}</button>`).join('');
-  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = async () => {
     closeDrawers();
     tab = b.dataset.tab;
     reviewGroup = '';
-    render();
+    try { await load(); } catch (error) { document.body.dataset.loading="false"; render(); tell(error.message); }
   });
   if (['library', 'demands', 'reviews'].includes(tab)) {
     $('#main').innerHTML = filters() + `<h2>${tabs[tab]} <small id="result-count"></small></h2><p class="muted">${tab === 'library' ? '查看已有资源、版本、规格和工程使用情况。' : tab === 'demands' ? '管理尚未生成资源的需求、规格与优先级，登记产出后进入资源库。' : '核对具体版本并填写审阅意见与采用范围。'}</p><div id="results"></div>`;
@@ -725,7 +732,8 @@ function render() {
     });
   }
 }
-function mediaMarkup(file) {
+function mediaMarkup(file, version) {
+  if (version?.media_state === 'external') return '<p>历史预览已外置，原图待恢复。请按' + link(data.external_media.recovery) + '恢复并校验文件后查看。</p>';
   if (!file) return '<p>该版本尚无媒体。可在需求中说明制作要求。</p>';
   if (isImage(file.path)) return `<img src="${url(file.path)}" alt="资源完整预览">`;
   if (/\.(mp4|webm)$/i.test(file.path)) return `<video src="${url(file.path)}" controls loop></video>`;
@@ -792,7 +800,13 @@ function catalogRelations(asset) {
   return `<section class="panel spaced"><h3>用途与实现</h3>${scope ? `<span class="badge">${esc(scope)}</span>${asset.atlas?.requirement?.startsWith(context.place) ? '' : `<p>${esc(context.place)}</p>`}` : ''}<p>${esc(asset.atlas?.requirement || asset.purpose)}</p>${asset.atlas?.dynamic && !asset.atlas?.requirement?.startsWith(asset.atlas.dynamic) ? `<p>${esc(asset.atlas.dynamic)}</p>` : ''}<div class="file-list">${asset.consumers.map(c => '<div>' + link(c.path) + '</div>').join('')}</div>${context?.evidence?.length ? '<details><summary>用途核对依据</summary>' + context.evidence.map(e => e.event_id ? '<p>需求登记事件 · ' + esc(e.event_id) + '</p>' : '<div>' + link(e.path) + (e.contains ? '<code>' + esc(e.contains) + '</code>' : '') + '</div>').join('') + '</details>' : ''}${references.length ? '<h4>制作与复用参考</h4><div class="row">' + related(references) + '</div>' : ''}${referencedBy.length ? '<h4>被以下资源参考</h4><div class="row">' + related(referencedBy) + '</div>' : ''}${parents.length ? '<h4>来源图板</h4><div class="row">' + related(parents) + '</div>' : ''}${children.length ? '<h4>对应组件</h4><div class="row">' + related(children) + '</div>' : ''}${reused.length ? '<h4>跨用途复用</h4><p>' + esc(asset.atlas.reuse_note) + '</p><div class="row">' + related(reused) + '</div>' : ''}${asset.atlas?.status_basis?.length ? '<details><summary>原阶段采用依据</summary>' + asset.atlas.status_basis.map(link).join('') + '</details>' : ''}</section>`;
 }
 function options(asset, selected) {
-  return asset.versions.map(v => `<option value="${esc(v.id)}" ${selected === v.id ? 'selected' : ''}>${esc(v.label || v.id)} · ${versionDecision(asset, v)}${v.verified ? '' : ' · 文件异常'}</option>`).join('');
+  return asset.versions.map(v => {
+    let state = '';
+    if (v.media_state === 'external') state = ' · 已外置，待恢复';
+    else if (v.media_state === 'restored') state = ' · 本地已恢复';
+    else if (!v.verified) state = ' · 文件异常';
+    return `<option value="${esc(v.id)}" ${selected === v.id ? 'selected' : ''}>${esc(v.label || v.id)} · ${versionDecision(asset, v)}${state}</option>`;
+  }).join('');
 }
 async function openAsset(id, versionId) {
   const a = data.assets.find(x => x.id === id);
@@ -804,7 +818,7 @@ async function openAsset(id, versionId) {
   activeVersion = v?.id;
   const file = previewFile(a, v);
   const canReview = tab === 'reviews' && !['source', 'historical'].includes(a.atlas?.registration_role);
-  $('#detail').innerHTML = `<div class="dialog-head"><div><h2>${esc(a.name)}</h2><code>${esc(a.id)}</code><div><span class="badge">${progressLabel(a)}</span><span class="badge">${labels[a.installation]}</span></div></div><button id="close-detail">关闭</button></div>${pageContext(a)}${catalogRelations(a)}<div class="columns"><div><div class="row spaced"><select class="version-select" id="version">${options(a, v?.id)}</select><button id="compare">版本对比</button></div><div class="media-box" id="media">${mediaMarkup(file)}</div><div class="row spaced"><button data-back="#fffdf3">浅底</button><button data-back="#263e35">深底</button><button data-back="#d3ddbc">场景底</button><button id="fit">完整适应</button><button id="actual">原始比例</button><select id="display-size"><option value="fit">使用尺寸检查</option><option>24</option><option>32</option><option>48</option><option>64</option><option>112</option><option>128</option></select></div><div class="row" id="play-controls"></div><div><b>版本文件</b><div class="version-media-grid">${(v?.files || []).map(f => '<div class="version-file">' + link(f.path) + '<details><summary>文件哈希</summary><code>' + esc(f.sha256) + '</code></details></div>').join('')}</div></div><p>${esc(v?.note || '')}</p><div id="comparison"></div><details><summary>来源、规格、门及使用证据</summary><div class="file-list">${[...new Set([...a.evidence, ...(v?.evidence || [])])].map(p => '<div>' + link(p) + '</div>').join('')}</div><pre>${esc(JSON.stringify({
+  $('#detail').innerHTML = `<div class="dialog-head"><div><h2>${esc(a.name)}</h2><code>${esc(a.id)}</code><div><span class="badge">${progressLabel(a)}</span><span class="badge">${labels[a.installation]}</span></div></div><button id="close-detail">关闭</button></div>${pageContext(a)}${catalogRelations(a)}<div class="columns"><div><div class="row spaced"><select class="version-select" id="version">${options(a, v?.id)}</select><button id="compare">版本对比</button></div><div class="media-box" id="media">${mediaMarkup(file, v)}</div><div class="row spaced"><button data-back="#fffdf3">浅底</button><button data-back="#263e35">深底</button><button data-back="#d3ddbc">场景底</button><button id="fit">完整适应</button><button id="actual">原始比例</button><select id="display-size"><option value="fit">使用尺寸检查</option><option>24</option><option>32</option><option>48</option><option>64</option><option>112</option><option>128</option></select></div><div class="row" id="play-controls"></div><div><b>版本文件</b><div class="version-media-grid">${(v?.files || []).map(f => '<div class="version-file">' + link(f.path) + '<details><summary>文件哈希</summary><code>' + esc(f.sha256) + '</code></details></div>').join('')}</div></div><p>${esc(v?.note || '')}</p><div id="comparison"></div><details><summary>来源、规格、门及使用证据</summary><div class="file-list">${[...new Set([...a.evidence, ...(v?.evidence || [])])].map(p => '<div>' + link(p) + '</div>').join('')}</div><pre>${esc(JSON.stringify({
     source: a.source.kind,
     gates: a.gates,
     installed: a.installed,
@@ -825,12 +839,14 @@ async function openAsset(id, versionId) {
     image.src = url(file.path);
   }
   if (!file) {
-    $('#media').innerHTML = '<p>程序表现通过上方用途说明、实现入口和原验证记录查阅。</p>';
     $('#media').style.height = 'auto';
     $('#media').style.background = 'none';
-    $('#version').closest('.row').style.display = 'none';
     $('#fit').closest('.row').style.display = 'none';
-    $('#detail .version-media-grid').parentElement.style.display = 'none';
+    if (v?.media_state !== 'external') {
+      $('#media').innerHTML = '<p>程序表现通过上方用途说明、实现入口和原验证记录查阅。</p>';
+      $('#version').closest('.row').style.display = 'none';
+      $('#detail .version-media-grid').parentElement.style.display = 'none';
+    }
   }
   if ($('#review-form')) attachDraft($('#review-form'), id + ':' + (v?.key || 'none') + ':review');
   $('#close-detail').onclick = () => $('#detail').close();
@@ -975,7 +991,7 @@ function showComparison(a, v) {
   for (const side of ['a', 'b']) {
     const update = () => {
       const selected = a.versions.find(x => x.id === $('#compare-' + side).value);
-      $('#compare-media-' + side).innerHTML = mediaMarkup(previewFile(a, selected));
+      $('#compare-media-' + side).innerHTML = mediaMarkup(previewFile(a, selected), selected);
     };
     $('#compare-' + side).onchange = update;
     update();
@@ -1265,6 +1281,9 @@ zoomPanel.addEventListener('keydown',event=>{
 });
 window.addEventListener('resize',()=>{if(!zoomPanel.hidden&&zoomState.width)fitZoom();});
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && data && !$('#detail').open && !$('#create').open) load().catch(error => tell(error.message));
+});
 load().catch(e => {
   if (location.protocol === 'file:') $('#main').textContent = '请打开 assets/workbench/open.cmd。需求与审阅通过本机服务保存到项目。';else tell(e.message);
 });

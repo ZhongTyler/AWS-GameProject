@@ -5,3 +5,4 @@
 ## 目录
 
 - [specs/](specs/README.md)
+- [git-media-policy.json](git-media-policy.json) 媒体单文件及单批预算、精确保留依据种子。

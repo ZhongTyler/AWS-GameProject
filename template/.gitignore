@@ -17,3 +17,7 @@ node_modules/
 # Local resource atlas session
 /maintenance/.asset-atlas.lock
 /assets/catalog.json.*.tmp
+
+# Reproducible composition/QA media stay local; current SSOT files are added explicitly.
+/assets/work/.local-media/
+/assets/work/**/render-*/*.png

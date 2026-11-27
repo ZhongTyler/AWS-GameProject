@@ -1,0 +1,5 @@
+{
+  "max_file_bytes": 10485760,
+  "max_batch_bytes": 52428800,
+  "retained": []
+}

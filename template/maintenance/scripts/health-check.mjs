@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { readExternalMedia } from "../../assets/workbench/scripts/external-media.mjs";
 import { checkWorkbench } from "../../assets/workbench/scripts/health-check.mjs";
 import { checkStatus } from "./check-status.mjs";
 import { checkDecisionReception } from "./check-decision-reception.mjs";
@@ -20,6 +21,7 @@ const relative = (target) => path.relative(root, target).split(path.sep).join("/
 if (!exists(configPath)) { console.error(`ERROR missing ${relative(configPath)}`); process.exit(1); }
 let config;
 try { config = JSON.parse(read(configPath)); } catch (error) { console.error(`ERROR invalid ${relative(configPath)}: ${error.message}`); process.exit(1); }
+const externalMedia = readExternalMedia(root, config.assets?.directory || "assets");
 const engineDirectory = config.engine?.directory;
 if (typeof engineDirectory !== "string" || !engineDirectory || path.isAbsolute(engineDirectory) || engineDirectory.includes("..")) errors.push("engine.directory must be a non-empty relative path without '..'");
 try { inside(root, engineDirectory); } catch (e) { console.error(e.message); process.exit(1); }

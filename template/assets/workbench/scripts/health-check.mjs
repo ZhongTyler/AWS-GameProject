@@ -5,6 +5,7 @@ import {loadConfig,inside,isMain} from './project.mjs';
 import {checkAtlas} from './asset-atlas-store.mjs';
 import {auditAtlas} from './audit-asset-atlas.mjs';
 import {checkAssets} from './check-assets.mjs';
+import {checkGitMedia} from './check-git-media.mjs';
 
 export function checkWorkbench(root) {
   try {
@@ -28,12 +29,15 @@ export function checkWorkbench(root) {
     const model = checkAtlas(root);
     const audit = auditAtlas(root);
     const assets = checkAssets(root, config);
+    const media = checkGitMedia(root);
+    const external = model.external_media || {missing_files:[]};
+    if (external.missing_files.length) assets.warnings.push('外置历史媒体 ' + external.missing_files.length + ' 项未恢复，本次未核验这些历史原图字节；恢复入口 ' + external.recovery);
     return {
-      result:packageErrors.length || model.errors.length || audit.errors.length || assets.errors.length ? 'fail' : 'pass',
-      errors:[...packageErrors,...model.errors,...audit.errors.map(e => `${e.code}: ${e.asset_id || e.path || 'project'} ${e.message}`),...assets.errors],
-      warnings:[...audit.warnings.map(w => `${w.code}: ${w.count || ''} ${w.message}`),...assets.warnings],
+      result:packageErrors.length || model.errors.length || audit.errors.length || assets.errors.length || media.errors.length ? 'fail' : 'pass',
+      errors:[...packageErrors,...model.errors,...audit.errors.map(e => `${e.code}: ${e.asset_id || e.path || 'project'} ${e.message}`),...assets.errors,...media.errors],
+      warnings:[...audit.warnings.map(w => `${w.code}: ${w.count || ''} ${w.message}`),...assets.warnings,...media.warnings],
       counts:{...assets.counts,versions:model.versions,engine_media:audit.engine_media},
-      coverage:{registration:true,usage:true,engine_installation:!!config.engine.directory}
+      coverage:{registration:true,usage:true,engine_installation:!!config.engine.directory,historical_media:external.missing_files.length ? 'not-restored' : 'available'}
     };
   } catch (error) {
     return {result:'fail',errors:[error.message],warnings:[]};

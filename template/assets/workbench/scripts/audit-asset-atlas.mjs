@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {loadConfig,isMain} from './project.mjs';
 import {readRect2Crop} from '../adapters/godot.mjs';
+import {readExternalMedia} from './external-media.mjs';
 import { readAtlas, filesUnder, hash, mediaTypes } from './asset-atlas-store.mjs';
 
 export function auditAtlas(root) {
   const view = readAtlas(root);
+  const external = readExternalMedia(root, view.base);
   const raw = JSON.parse(fs.readFileSync(path.join(root, view.base, 'catalog.json')));
   const config = loadConfig(root);
   const errors = [];
@@ -27,6 +29,7 @@ export function auditAtlas(root) {
         continue;
       }
       const file = path.resolve(root, item.path || '');
+      if (!item.contains && external.isMissingPath(item.path)) continue;
       const relative = path.relative(root, file);
       if (!item.path || relative.startsWith('..') || path.isAbsolute(relative) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
         issue(id, 'use-evidence-missing', '用途依据文件缺失或越界');
@@ -72,7 +75,7 @@ export function auditAtlas(root) {
     for (const parent of metadata.parent_ids || []) {
       if (!byId.has(parent) || parent === a.id) issue(a.id, 'parent-reference', '来源关系不存在或指向自身');
     }
-    for (const evidence of metadata.status_basis || []) if (!fs.existsSync(path.join(root, evidence))) issue(a.id, 'status-evidence-missing', '采用依据文件不存在');
+    for (const evidence of metadata.status_basis || []) if (!external.isMissingPath(evidence) && !fs.existsSync(path.join(root, evidence))) issue(a.id, 'status-evidence-missing', '采用依据文件不存在');
     const bound = current?.binding?.source;
     if (bound && !(metadata.parent_ids || []).length) issue(a.id, 'missing-source-relation', '加工版本未关联来源登记');
     if (bound && (metadata.parent_ids || []).length && !metadata.parent_ids.some(id => byId.get(id)?.source.files.some(p => a.source.files.some(f => f.sha256 === p.sha256)))) issue(a.id, 'source-binding-mismatch', '来源关系与加工输入不一致');
@@ -179,7 +182,7 @@ export function auditAtlas(root) {
   const unassigned = view.unassigned.filter(p => !archived.has(p));
   if (unassigned.length) warnings.push({code:'unassigned-media', count:unassigned.length, message:'新增媒体需核对用途或归档'});
   const isHistorical = a => ['source','historical'].includes(a.atlas?.registration_role);
-  const hasOutput = a => a.versions.some(v=>v.files.length) || a.consumers.some(c=>c.kind==='procedural-runtime') || (a.source.kind==='procedural' && a.stage==='ready');
+  const hasOutput = a => a.has_resource;
   const primary = view.assets.filter(a=>!isHistorical(a)&&a.atlas?.registration_role!=='usage');
   const expected_views = {
     library:primary.filter(hasOutput).map(a=>a.id),
@@ -187,7 +190,7 @@ export function auditAtlas(root) {
     reviews:view.assets.filter(a=>!isHistorical(a)&&hasOutput(a)&&['self-review','producer-review','revise'].includes(a.demand_stage)&&a.versions.find(v=>v.id===a.current_version)?.decision!=='adopted').map(a=>a.id)
   };
   const references = [...new Set(view.assets.flatMap(a=>[a.spec,...Object.values(a.gates).flatMap(g=>g.evidence||[]),...a.consumers.flatMap(c=>[c.path,...(c.evidence||[])])]))];
-  for (const reference of references) if (!fs.existsSync(path.join(root,reference))) errors.push({code:'authority-reference-missing',path:reference,message:'用途、采用或消费依据不存在'});
+  for (const reference of references) if (!external.isMissingPath(reference) && !fs.existsSync(path.join(root,reference))) errors.push({code:'authority-reference-missing',path:reference,message:'用途、采用或消费依据不存在'});
   return {
     result: errors.length ? 'fail' : 'pass', errors, warnings, engine_media:engineMedia.length,
     shared_current_media:shared, unassigned_media:unassigned, coverage, expected_views, references,

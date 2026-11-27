@@ -1,6 +1,6 @@
 {
   "name": "art-asset-workbench",
-  "version": "1.8.7",
+  "version": "1.8.10",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node scripts/asset-atlas.mjs ../.. --open",
     "check": "node scripts/health-check.mjs ../..",
-    "audit": "node scripts/audit-asset-atlas.mjs ../.."
+    "audit": "node scripts/audit-asset-atlas.mjs ../..",
+    "check:git-media": "node scripts/check-git-media.mjs ../.."
   },
   "license": "MIT"
 }

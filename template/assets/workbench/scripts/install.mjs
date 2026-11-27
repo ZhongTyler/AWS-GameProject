@@ -35,7 +35,7 @@ export function installWorkbench(root, options = {}) {
     ...(options.engine ? {engine:{directory:options.engine}} : {})
   };
   plan.set(moduleDirectory+'/project.json',{bytes:Buffer.from(JSON.stringify(config,null,2)+'\n'),preserve:false});
-  for (const rel of ['catalog.json','atlas-pages.json','atlas-media-archive.json','atlas-changelog.md','resource-plan.md','specs/asset-spec-template.md']) {
+    for (const rel of ['catalog.json','atlas-pages.json','atlas-media-archive.json','atlas-changelog.md','git-media-policy.json','resource-plan.md','specs/asset-spec-template.md']) {
     plan.set(assets+'/'+rel,{bytes:normalized(path.join(source,'defaults',rel)),preserve:true});
   }
   const receiptPath = moduleDirectory+'/install-receipt.json';

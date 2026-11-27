@@ -206,16 +206,19 @@ try {
   pass('media archive is idempotent and preserves files and resource catalog');
   await page.goto(fixtureService.url);
   await page.locator('[data-tab="demands"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('[data-asset="test.demand"]').locator('strong').click();
   await page.locator('#demand-form [name="requirement"]').fill('浏览器保存后的需求');
   await page.locator('#demand-form button').click();
   await page.waitForFunction(() => document.querySelector('#demand-form [name="requirement"]')?.value === '浏览器保存后的需求');
   await page.reload();
   await page.locator('[data-tab="demands"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('[data-asset="test.demand"]').locator('strong').click();
   assert.equal(await page.locator('#demand-form [name="requirement"]').inputValue(), '浏览器保存后的需求');
   pass('browser form save survives reload');
   await page.locator('[data-tab="reviews"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('[data-asset="test.actor"]').locator('strong').click();
   assert.equal(await page.locator('#demand-form, #version-form').count(), 0);
   await page.locator('#review-form [name="decision"]').selectOption('revise');
@@ -238,12 +241,14 @@ try {
   changeAtlas(fixture, readAtlas(fixture).revision, {operation:'version',asset_id:'test.actor',version_id:'v3',label:'Agent登记版',files:['assets/picture2.png']});
   await page.reload();
   await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('[data-asset="test.actor"]').locator('strong').click();
   assert.equal(await page.locator('#review-form, #demand-form, #version-form').count(), 0);
   assert.equal(readAtlas(fixture).assets[0].versions.length, 3);
   pass('Agent API registers a version and resource library remains read only');
   await page.locator('#close-detail').click();
   await page.locator('[data-tab="reviews"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   assert.equal(await page.locator('#batch-review').isDisabled(),true);
   await page.locator('#search').fill('测试角色');
   await page.locator('#select-filtered').click();
@@ -268,6 +273,7 @@ try {
   assert.equal(readAtlas(fixture).state.reviews.length, 3);
   pass('browser batch review persists selected version');
   await page.locator('[data-tab="demands"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('[data-asset="test.demand"]').locator('strong').click();
   await page.locator('#demand-form [name="requirement"]').fill('保留未保存草稿');
   const latest = readAtlas(fixture);
@@ -280,6 +286,7 @@ try {
   assert.equal(await page.locator('#demand-form [name="requirement"]').inputValue(), '保留未保存草稿');
   await page.reload();
   await page.locator('[data-tab="demands"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('[data-asset="test.demand"]').locator('strong').click();
   assert.equal(await page.locator('#demand-form [name="requirement"]').inputValue(), '保留未保存草稿');
   pass('conflict retains draft across reload');
@@ -288,19 +295,23 @@ try {
   changeAtlas(fixture, readAtlas(fixture).revision, {operation:'version', asset_id:'test.demand', version_id:'output-v1', label:'需求产出', files:['assets/picture.png']});
   await page.reload();
   await page.locator('[data-tab="demands"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   assert.equal(await page.locator('[data-asset="test.demand"]').count(), 0);
   assert.equal(await page.locator('[data-asset="test.page"]').count(), 1);
   await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   assert.equal(await page.locator('[data-asset="test.demand"]').count(), 1);
   assert.equal(await page.locator('#create-demand').count(), 0);
   pass('page requirements support Agent creation and generated output moves from demands to resources');
   await page.locator('[data-tab="history"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   assert.equal(await page.locator('#archive-files img').count(), 0);
   await page.locator('#media-archive summary').first().click();
   await page.locator('#archive-search').fill('orphan.png');
   assert.equal(await page.locator('#archive-files img').count(), 1);
   pass('archived media is searchable on demand');
   await page.locator('[data-tab="overview"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   const demandCount = await page.locator('[data-overview-view="demands"]').first().locator('b').textContent();
   changeAtlas(fixture, readAtlas(fixture).revision, {...create, asset_id:'test.external'});
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
@@ -309,6 +320,7 @@ try {
   const stageLinks = await page.locator('[data-filter-stage]').evaluateAll(buttons => buttons.map(b => ({stage:b.dataset.filterStage, view:b.dataset.overviewView, count:Number(b.dataset.count)})));
   for (const link of stageLinks) {
     await page.locator('[data-tab="overview"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
     await page.locator(`[data-filter-stage="${link.stage}"][data-overview-view="${link.view}"]`).click();
     assert.equal(await page.locator('[data-asset]').count(), link.count);
   }
@@ -325,12 +337,14 @@ try {
   ]});
   await page.reload();
   await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   assert.equal(await page.locator('[data-asset="test.sheet"]').count(),0);
   await page.locator('[data-asset="test.actor"]').locator('strong').click();
   await page.locator('[data-related-asset="test.sheet"]').click();
   assert.equal(await page.locator('#review-form').count(),0);
   assert.equal(await page.locator('[data-related-asset="test.actor"]').count(),1);
   await page.locator('[data-tab="history"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('#registration-history summary').click();
   await page.locator('#historical-cards [data-asset="test.sheet"]').waitFor();
   assert.equal(await page.locator('[data-asset="test.sheet"]').count(),1);
@@ -351,6 +365,20 @@ try {
   const hashes = new Map(real.assets.flatMap(a => a.versions).flatMap(v => v.files).map(f => [f.path, f.sha256]));
   await page.goto(realService.url);
   await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
+  let refreshRequests=0;
+  await page.route('**/api/state',async route=>{refreshRequests++;const response=await route.fetch();const stale=await response.json();for(const asset of stale.assets)asset.has_resource=true;await route.fulfill({response,json:stale});});
+  await page.locator('[data-tab="demands"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
+  const expectedDemandCount=real.assets.filter(a=>!a.has_resource&&!['source','historical','usage'].includes(a.atlas?.registration_role)).length;
+  await page.waitForFunction(expected=>document.querySelectorAll('[data-asset]').length===expected,expectedDemandCount);
+  assert.equal(await page.locator('[data-asset]').count(),expectedDemandCount);
+  assert(refreshRequests>0,'tab navigation must request current server state');
+  await page.unroute('**/api/state');
+  await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
+  await page.waitForFunction(expected=>document.querySelectorAll('[data-asset]').length===expected,real.assets.filter(a=>a.has_resource&&!['source','historical','usage'].includes(a.atlas?.registration_role)).length);
+  pass('navigation refreshes current data and stale service resource flags cannot hide requirements');
   const counts = [];
   for (const width of [960, 1280, 1920]) {
     await page.setViewportSize({
@@ -373,7 +401,7 @@ try {
       clipped: 0
     });
   }
-  const resourceItems = real.assets.filter(a => !['source','historical','usage'].includes(a.atlas?.registration_role) && (a.versions.some(v => v.files.length) || a.consumers.some(c => c.kind === 'procedural-runtime') || (a.source.kind === 'procedural' && a.stage === 'ready')));
+  const resourceItems = real.assets.filter(a => !['source','historical','usage'].includes(a.atlas?.registration_role) && a.has_resource);
   assert.equal(await page.locator('[data-asset]').count(), resourceItems.length);
   pass('all project resources represented and thumbnails fit at three widths');
   fs.writeFileSync(path.join(evidence, 'thumbnail-boundaries.json'), JSON.stringify(counts, null, 2));
@@ -384,18 +412,39 @@ try {
   await page.locator('[data-clear-filter="category"]').click();
   await page.locator('[data-filter="stage"][value="accepted"]').check();
   await page.locator('[data-tab="reviews"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   assert.deepEqual(await page.locator('[data-filter="stage"]').evaluateAll(nodes=>nodes.map(n=>n.value)), ['self-review','producer-review','revise']);
   assert.equal(await page.locator('[data-filter="stage"]:checked').count(), 0);
   await page.locator('[data-filter="stage"][value="producer-review"]').check();
   await page.locator('[data-tab="demands"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   assert.deepEqual(await page.locator('[data-filter="stage"]').evaluateAll(nodes=>nodes.map(n=>n.value)), ['clarify','queued','working','revise','archived']);
   assert.equal(await page.locator('[data-filter="stage"]:checked').count(), 0);
   await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   pass('tab-specific progress choices prune hidden stale selections');
+  const pendingBaseline = real.assets.filter(a => a.source.kind === 'procedural' && a.demand_stage === 'clarify' && !a.has_resource);
+  if (pendingBaseline.length) {
+    await page.locator('[data-tab="demands"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
+    for (const item of pendingBaseline) assert.equal(await page.locator('[data-asset="'+item.id+'"]').count(),1);
+    await page.screenshot({path:path.join(evidence,'clarify-existing-baseline.png')});
+    await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
+    for (const item of pendingBaseline) assert.equal(await page.locator('[data-asset="'+item.id+'"]').count(),0);
+    await page.locator('[data-tab="reviews"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
+    for (const item of pendingBaseline) assert.equal(await page.locator('[data-asset="'+item.id+'"]').count(),0);
+    await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
+    pass('future procedural optimizations appear only in requirements while preserving current implementation references');
+  }
+
   const compositions = real.assets.filter(a => a.atlas?.composition);
   const reviewPage = compositions.find(a => a.category === '页面' && ['self-review','producer-review','revise'].includes(a.demand_stage) && a.versions.find(v=>v.id===a.current_version)?.decision !== 'adopted');
   if (reviewPage) {
     await page.locator('[data-tab="reviews"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
     const groupCount = async group => Number((await page.locator('[data-review-group="' + group + '"]').textContent()).match(/（(\d+)）/)[1]);
     await page.locator('[data-filter="category"][value="页面"]').check();
     const pages = await groupCount('page');
@@ -419,6 +468,7 @@ try {
     await page.locator('#search').fill('');
     await page.locator('[data-clear-filter="category"]').click();
     await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
     pass('review group counts follow parent filters, preserve selection and handle empty matches');
   }
   for (const asset of compositions) {
@@ -439,6 +489,7 @@ try {
   const replacements = real.assets.filter(a => a.versions.find(v => v.id === a.current_version)?.binding?.replacement_for_usage === a.id);
   if (replacements.length) {
     await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
     for (const asset of replacements) {
       await page.locator('[data-asset="' + asset.atlas.usage_source + '"]').locator('strong').click();
       await page.locator('[data-related-asset="' + asset.id + '"]').click();
@@ -452,6 +503,7 @@ try {
     }
     pass('replacement portraits display full image while original versions retain runtime crop');
     await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   }
   const motion = real.assets.find(a => a.id === 'ui.g2.motion.focus-breathe');
   if (motion?.versions.length) {
@@ -468,6 +520,7 @@ try {
   const action = real.assets.find(a => a.atlas?.frames);
   if (action) {
     await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
     await page.locator('[data-clear-filter="category"]').click();
     await page.locator('[data-asset="' + action.id + '"]').locator('strong').click();
     await page.locator('#media canvas').waitFor();
@@ -486,6 +539,7 @@ try {
     pass('audio has dedicated playable preview');
   }
   await page.locator('[data-tab="history"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('#tool-changelog h1').waitFor();
   assert.equal((await page.locator('#tool-changelog h2').count()) >= 1, true);
   const markdownCheck = await page.evaluate(() => markdown('# 标题\n\n- **粗体**\n- `代码`\n\n<img src=x onerror=alert(1)>'));
@@ -494,6 +548,7 @@ try {
   assert.match(markdownCheck, /&lt;img/);
   pass('Markdown renders headings and lists while escaping HTML');
   await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('[data-filter="category"][value="图标"]').check();
   await page.locator('[data-filter="category"][value="UI"]').check();
   const selectedTypes = await page.locator('.resource-group').evaluateAll(groups => groups.map(g => g.dataset.category));
@@ -553,12 +608,14 @@ try {
   }
   assert.equal(await page.locator('[data-tab="compositions"]').count(), 0);
   await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   assert.equal(await page.locator('.filter-row').count(), 3);
   assert.equal(await page.locator('.filter-rows details').count(), 0);
   await page.locator('[data-clear-filter="category"]').click();
   await page.locator('[data-clear-filter="stage"]').click();
   assert.equal(await page.locator('#create-demand').count(), 0);
   await page.locator('[data-tab="demands"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   assert.equal(await page.locator('.thumb').count(), 0);
   await page.locator('#create-demand').click();
   assert.equal(await page.locator('#create[open]').count(), 1);
@@ -566,6 +623,7 @@ try {
   pass('resource library and requirement entry separate creation and resource display');
   for (const view of ['library', 'reviews']) {
     await page.locator('[data-tab="' + view + '"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
     for (const type of ['UI', '图标']) {
       const group = page.locator('.resource-group[data-category="' + type + '"]');
       if (!(await group.count())) continue;
@@ -608,6 +666,7 @@ try {
   });
   pass('flat filter labels and checkbox sizes fit narrow and wide viewports');
   await page.locator('[data-tab="library"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
   await page.locator('[data-clear-filter="category"]').click();
   await page.locator('[data-filter="category"][value="页面"]').check();
   const pages = JSON.parse(fs.readFileSync(path.join(root, real.base, 'atlas-pages.json'), 'utf8'));
@@ -630,6 +689,7 @@ try {
   const expectedViews = auditAtlas(root).expected_views;
   for (const view of ['library','demands','reviews']) {
     await page.locator('[data-tab="'+view+'"]').click();
+  await page.waitForFunction(()=>document.body.dataset.loading!=="true");
     await page.locator('[data-clear-filter="category"]').click();
     await page.locator('[data-clear-filter="stage"]').click();
     await page.locator('#search').fill('');
