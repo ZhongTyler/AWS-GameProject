@@ -1,10 +1,8 @@
 # GameProject · Godot 项目工作区模板
 
-修复版 2.2.1：新项目位于已有 Git 工作区且尚无暂存媒体时，健康检查不再误报缺少目录快照。模板 0.2.27 / 工作台 1.8.11；有暂存媒体仍要求目录快照。[修复与恢复](docs/releases/2.2.1.md)。
-
-<!-- release:2.2.0 -->
-Godot 工作区模板更新至 0.2.27，内置工作台 1.8.10。补齐需求分类和外部修改刷新、历史媒体恢复、Git 媒体体积检查、开发预览归档及实际引擎画面审阅约定。创建器仍只生成新项目骨架，已有项目按需对照适配。
-[Release and recovery](docs/releases/2.2.0.md)
+<!-- release:2.3.0 -->
+按原型生命周期区分重建与原地接续，明确Spec历史与当前归属、进行中项目选择性采用和实际接收。包更新不迁移已有游戏。
+[Release and recovery](docs/releases/2.3.0.md)
 
 
 [English](README.en.md)
@@ -64,7 +62,7 @@ flowchart LR
 虚线表示可选协作。具体用途与接口见 module.json 和协作说明。 / Dashed edges indicate optional cooperation. See module.json and the cooperation guide.
 <!-- module-panorama:end -->
 
-给正式游戏开发建立一个可维护的项目工作区：项目事实、产品与工程文档、既有决定、资源和构建各有入口，健康检查帮助发现断链、状态漂移与接收遗漏。当前提供 Godot 模板 0.2.27；这是工作区骨架，不含可玩游戏、场景或预装系统，Godot 工程由使用者选定版本后另行创建。
+给正式游戏开发建立一个可维护的项目工作区：项目事实、产品与工程文档、既有决定、资源和构建各有入口，健康检查帮助发现断链、状态漂移与接收遗漏。当前提供 Godot 模板 0.3.0；这是工作区骨架，不含可玩游戏、场景或预装系统，Godot 工程由使用者选定版本后另行创建。
 
 ## 安装与新建项目
 
@@ -125,4 +123,4 @@ AWS 升级更新模板库，回滚恢复安装器拥有的库文件；包外项�
 
 ## HTML 项目与独立资源工作台
 
-[HTML Demo](html-demo/README.md) 0.3.0 提供锁定的源码与构建骨架，创建命令为 `node html-demo/create.mjs --project <new-project> --name <name> --apply`。项目规模选择见 [适用范围](docs/project-sizes.md)。Godot 模板 0.2.27 包含可独立使用的资源工作台、候选替换预览和连续审阅。已有项目按原选择性升级合同接收，项目数据和人工认可由宿主拥有。
+[HTML Demo](html-demo/README.md) 0.3.0 提供锁定的源码与构建骨架，创建命令为 `node html-demo/create.mjs --project <new-project> --name <name> --apply`。项目规模选择见 [适用范围](docs/project-sizes.md)。Godot 模板 0.3.0 包含可独立使用的资源工作台、候选替换预览和连续审阅。已有项目按原选择性升级合同接收，项目数据和人工认可由宿主拥有。

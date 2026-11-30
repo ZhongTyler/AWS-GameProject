@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "template": "godot-project",
-  "version": "0.2.27",
+  "version": "0.3.0",
   "scope": "portable-public-template",
   "files": {
     ".gitignore": "ed611be66706c562fef266a3ac87d04d25407f679f334e5c75dafa6ecd7530c6",
     "AGENTS.md": "76fb0dd7156415c073d22705114ac9bc3b0c578dd34d244898774f4549b58842",
     "Game/README.md": "37ab5dd6b956513308170ab4e817cc6f16c50b434900a1ff5dc4a585a85b838a",
     "NOW.md": "dafc343f6eb9771badcbb3aa8e73e54d84dab4ad1a175ebdfa332f575f097381",
-    "README.md": "f5e741a2f12e5b4f4dfcf1cb357b298c849fe249cae7851dbe251c0a8c9f179a",
+    "README.md": "34615b19b4767cdedc74a546c91785abe34900377b2c92f27ca7958ecd51f699",
     "assets/README.md": "01dde36c17b26bf393c283ad31aec21402f993a4629170d1d17308a6528ab904",
     "assets/archive/README.md": "27a66183a94b618e8ee5a18e38d0d52b5907a06390e19ea0fafaf75c277549d3",
     "assets/atlas-changelog.md": "11bcaf763f040a8abd69f1b65cf89eab257e78dc6dffcef3bb00b865ecbd0299",
@@ -100,7 +100,7 @@
     "maintenance/previews/README.md": "d8954e07c2b30e496921d0cd570e3d5376783e5da215e4a91e01135637d5c2c1",
     "maintenance/previews/archive/README.md": "50bf52d6d72d739f44983cf814a6da0a97ded8b1361ce97390371580dff40f91",
     "maintenance/previews/open-asset-atlas.cmd": "1dee751d0464c8eaf460ca9803d3f16dc1c39eb3988357ac482d410364d1709f",
-    "maintenance/project-config.json": "8ffa3e06b2e4d36de6118075a5ca7a748124c55847e34b3369e708dd35454478",
+    "maintenance/project-config.json": "d074e11491fc21afb33af81cc3eceadeae14d8e31adc58b08f8a30536a697afe",
     "maintenance/scripts/README.md": "d25882de577ac8cfc9b13b17d40d237666655e01bd5e4572235dd4eeb6299034",
     "maintenance/scripts/archive-atlas-media.mjs": "e2af3711a4761cf1fbc01d425b3f302704366aaf14a5b423da12fc6864cae691",
     "maintenance/scripts/asset-atlas-store.mjs": "778485e877c61b0c93541e30b124e60f21d466d5aa03bb08c5a1278b00323ad6",
@@ -121,13 +121,13 @@
     "maintenance/workflows/assets.md": "c1ccd72c2ef56c56b2ff017086f2f90240f3b533752ff2f3fc8d54216ae47464",
     "maintenance/workflows/change.md": "6c4f0b23bd257fe25e386c4602d880c7b67a80aa6a0b12e65a1d5d4d40ada593",
     "maintenance/workflows/decision-reception.md": "07c6dee0c4689dd4832562824aac891c447cfe5ba0b4c857f5120b02c6bc6b57",
-    "maintenance/workflows/delivery.md": "98761a39f67825c165805e7dc1804ff834be59350d86e3c67615b25bdbffb8dd",
-    "maintenance/workflows/document-lifecycle.md": "98b56e91f94e2661b447f4fd5ad80302a147ccdc16fbd2935aa54fabc7291a00",
-    "maintenance/workflows/initialization.md": "3b716cc56dcf0ad070eff21b15d40f4a36397d6177102452cc619cdc864fecea",
+    "maintenance/workflows/delivery.md": "62e7656901c213822dd0a04732fb1744bbe64ce45bba2043067c1dae25c0f615",
+    "maintenance/workflows/document-lifecycle.md": "e117e1a8a2edbde5727a19fc7ca3c6cbf48c3dad131d7b547fd77bd2249bd59e",
+    "maintenance/workflows/initialization.md": "6ffb2349d55070519b0a6d1d120170250745429b7db638e4f75a0d0f3039ff1a",
     "maintenance/workflows/read-only.md": "1d31f48077387e3f52c1fb96b65926c23e98431234e405610ac2c79dc656733e",
     "maintenance/workflows/retire.md": "c623efe5c729358618a56b9cb18802f75b115aaf5b5cbe2b7e46ecc74bdd26a7",
     "maintenance/workflows/status.md": "a989d2c90e0bc96f7190010c19eff1857910637bad388c81a29afe5796b85d3a",
-    "maintenance/workflows/upgrade.md": "97a67d73c3abc3b798d951976e52f326e1b7a457fdccdb07ffbf530b17ef291d",
+    "maintenance/workflows/upgrade.md": "387d9d3e2fb5f8569f160742dc714f65f60a8f1adff9a34a937322e178beb0e2",
     "maintenance/workflows/workbench.md": "60108eef9201a2e05b28d7a79e1c451d223fc1a1aad1fb8bb032d0ca46539d18"
   }
 }

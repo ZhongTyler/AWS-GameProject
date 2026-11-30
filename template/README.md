@@ -24,7 +24,7 @@
 ## 初始化
 
 1. 复制本目录为新项目工作空间，并替换 `__PROJECT_NAME__` 与 `__PROJECT_ID__`。
-2. 若存在 FromDemoToSpec 原型产物，先按 [初始化流程](maintenance/workflows/initialization.md) 将该原型的完整可运行单元整体迁入 `demo/`；不得只挑选代码、丢失证据，或复制出第二套设计／验证 SSOT。
+2. 若存在 FromDemoToSpec 产物，先按 [接收分支](maintenance/workflows/initialization.md)判断重建或沿用。新工程重建保全完整原型到 `demo/`；已有目标工程沿选择性升级接续，保留进度与本地定制。设计、决定和证据有当前／历史归属，不复制第二套 SSOT。
 3. 重命名 `Game/` 为项目决定的工程目录，同时更新 `maintenance/project-config.json`、根 README 与 `.gitignore`。
 4. 配置 assets.workflow_contract 为可达合同或已验证离线快照；不可达只保全/检查，不发布资源。
 5. 按需建立当前领域的 SSOT；不要把空白占位说明误当作产品或技术规格。
