@@ -1,0 +1,5 @@
+import test from'node:test';import assert from'node:assert/strict';import{random,runSeeds}from'../template/project/tests/seeded-runner.mjs';
+const adapter={create:()=>({n:0}),input:(s,r)=>r(),step:(s,i)=>s.n+=i,assert:s=>assert(s.n>=0),metrics:s=>({n:s.n})};
+test('seed runner is deterministic and distinct seeds explore different traces',()=>{assert.deepEqual(runSeeds(adapter,{seeds:[1,2],steps:10}),runSeeds(adapter,{seeds:[1,2],steps:10}));assert.notEqual(random(1)(),random(2)());});
+test('failed invariant retains seed, failing step and exact input prefix without converting failure into pass',()=>{const r=runSeeds({...adapter,assert:()=>{throw Error('known failure');}},{seeds:[42],steps:3});assert.equal(r.status,'fail');assert.equal(r.runs[0].seed,42);assert.equal(r.runs[0].step,0);assert.equal(r.runs[0].replay.length,1);});
+test('unconfigured adapters and unbounded budgets do not claim game regression success',()=>{assert.throws(()=>runSeeds(null));assert.throws(()=>runSeeds(adapter,{seeds:[],steps:1}));assert.throws(()=>runSeeds(adapter,{steps:Infinity}));});

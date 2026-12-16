@@ -1,6 +1,6 @@
 # HTML Demo 轻量项目模板
 
-版本 0.3.0。面向 Brainstorm → F2S → 可独立启动 HTML → 试玩与有界优化的小项目。维护与交付做法提取自现有 [Godot 模板](../template/maintenance/README.md)，设计、决定、验证和状态合同复用 [F2S 项目工具](https://github.com/ZhongTyler/AWS-FromDemoToSpec/blob/v2.1.0/docs/project-tools.md)。本版补齐实际工程骨架、依赖锁定、构建、版本选择及产物校验。
+版本 0.4.0。面向 Brainstorm → F2S → 可独立启动 HTML → 试玩与有界优化的小项目。维护与交付做法提取自现有 [Godot 模板](../template/maintenance/README.md)，设计、决定、验证和状态合同复用 [F2S 项目工具](https://github.com/ZhongTyler/AWS-FromDemoToSpec/blob/v2.1.0/docs/project-tools.md)。本版补齐实际工程骨架、依赖锁定、构建、版本选择及产物校验。
 
 本模板对应工作区[三档规范](../docs/project-sizes.md)的中型多文件 HTML 项目。小型单文件 Demo 进入 F2S Demo，正式 Godot 工程进入大型模板。
 
@@ -104,3 +104,7 @@ node --test html-demo/tests/template.contract.mjs
 ```
 
 合同覆盖初始化保护、并发／中断、独立项目、状态与来源漂移及构建相关负例。项目内 `npm run test:build` 另提供可重复的实际构建正反例。构建与浏览器实跑证据见 [validation.json](validation.json)。本模板随 GameProject 2.1.0 独立发布，首个真实游戏及长期维护效果随实际消费验证。
+
+## 可选的固定种子回归
+
+生成项目后按 balance/README.md 接入 tests/seeded-runner.mjs。失败时保留种子、步骤和输入轨迹。未接入游戏逻辑时不能据此判断平衡或试玩体验。

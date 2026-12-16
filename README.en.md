@@ -1,8 +1,9 @@
 # GameProject
 
-<!-- release:2.3.0 -->
+[2.4.0 · Release and recovery](docs/releases/2.4.0.md)
+
+<!-- release:2.4.0 -->
 Separates rebuild from maintained-project reception, routes historical and current Specs, and supports selective adoption in ongoing projects.
-[Release and recovery](docs/releases/2.3.0.md)
 
 [简体中文](README.md)
 
@@ -52,4 +53,4 @@ The [AWS overview](https://github.com/ZhongTyler/AgentWorkSpace) presents the fu
 
 ## 2.1.0 additions
 
-The Godot maintenance template is 0.3.0, with an independent art workbench and replacement candidates. The HTML template 0.3.0 includes a locked source/build scaffold and fixed MIT project-state support, so it works without FromDemoToSpec. Create it using `node html-demo/create.mjs --project <new-project> --name <name> --apply`. Review existing project customizations before selectively upgrading.
+The Godot maintenance template is 0.3.0, with an independent art workbench and replacement candidates. The HTML template 0.4.0 includes a locked source/build scaffold and fixed MIT project-state support, so it works without FromDemoToSpec. Create it using `node html-demo/create.mjs --project <new-project> --name <name> --apply`. Review existing project customizations before selectively upgrading.

@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import shutil
 import subprocess
 import tempfile
@@ -32,7 +33,15 @@ class ProjectCreation(unittest.TestCase):
             self.assertEqual('not_initialized', config['engine']['state'])
             self.assertIsNone(config['assets']['workflow_contract'])
             self.assertEqual([], config['engine']['target_platforms'])
-            result = subprocess.run(['node', str(target / 'maintenance/scripts/health-check.mjs'), str(target)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+            # A temporary directory inside a checkout must still model a standalone project.
+            env = os.environ.copy()
+            for key in ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR'):
+                env.pop(key, None)
+            env['GIT_CEILING_DIRECTORIES'] = str(base.resolve())
+            result = subprocess.run(
+                ['node', str(target / 'maintenance/scripts/health-check.mjs'), str(target)],
+                cwd=target, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace',
+            )
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn('decision reception empty', result.stderr)
 

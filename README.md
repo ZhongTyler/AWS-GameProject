@@ -1,8 +1,9 @@
 # GameProject · Godot 项目工作区模板
 
-<!-- release:2.3.0 -->
+[2.4.0 · HTML 固定种子回归](docs/releases/2.4.0.md)
+
+<!-- release:2.4.0 -->
 按原型生命周期区分重建与原地接续，明确Spec历史与当前归属、进行中项目选择性采用和实际接收。包更新不迁移已有游戏。
-[Release and recovery](docs/releases/2.3.0.md)
 
 
 [English](README.en.md)
@@ -123,4 +124,4 @@ AWS 升级更新模板库，回滚恢复安装器拥有的库文件；包外项�
 
 ## HTML 项目与独立资源工作台
 
-[HTML Demo](html-demo/README.md) 0.3.0 提供锁定的源码与构建骨架，创建命令为 `node html-demo/create.mjs --project <new-project> --name <name> --apply`。项目规模选择见 [适用范围](docs/project-sizes.md)。Godot 模板 0.3.0 包含可独立使用的资源工作台、候选替换预览和连续审阅。已有项目按原选择性升级合同接收，项目数据和人工认可由宿主拥有。
+[HTML Demo](html-demo/README.md) 0.4.0 提供锁定的源码与构建骨架，创建命令为 `node html-demo/create.mjs --project <new-project> --name <name> --apply`。项目规模选择见 [适用范围](docs/project-sizes.md)。Godot 模板 0.3.0 包含可独立使用的资源工作台、候选替换预览和连续审阅。已有项目按原选择性升级合同接收，项目数据和人工认可由宿主拥有。

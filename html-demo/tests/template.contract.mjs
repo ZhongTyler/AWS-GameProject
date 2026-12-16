@@ -62,7 +62,7 @@ function syntheticCandidate(project) {
 test('preview writes nothing and a new project has twenty-eight files', t => {
   const {project} = fixture(t, false);
   const plan = createHtmlDemo(project, 'Synthetic fixture');
-  assert.equal(plan.files.length, 28);
+  assert.equal(plan.files.length, 30);
   assert.equal(fs.existsSync(project), false);
 });
 test('initial health is read-only and does not claim a game exists', async t => {
@@ -138,7 +138,9 @@ test('existing legacy material and host AGENTS are preserved', async t => {
   fs.writeFileSync(path.join(project, 'AGENTS.md'), 'Existing host contract');
   fs.writeFileSync(path.join(project, 'old_mvp.html'), 'Existing historical artifact');
   const result = createHtmlDemo(project, 'Synthetic fixture', true);
-  assert.equal(result.files.length, 27);
+  assert.equal(result.files.length, 29);
+  assert.ok(fs.existsSync(path.join(project,'balance/README.md')));
+  assert.ok(fs.existsSync(path.join(project,'tests/seeded-runner.mjs')));
   assert.deepEqual(result.preserved_existing, ['AGENTS.md']);
   assert.equal(fs.readFileSync(path.join(project, 'AGENTS.md'), 'utf8'), 'Existing host contract');
   assert.equal(fs.readFileSync(path.join(project, 'old_mvp.html'), 'utf8'), 'Existing historical artifact');

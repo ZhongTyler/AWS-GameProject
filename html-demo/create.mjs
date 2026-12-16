@@ -62,7 +62,7 @@ export function createHtmlDemo(project, name, apply = false) {
   const projectFiles = ['package.json', 'package-lock.json', 'vite.config.mjs', 'src/index.html',
     'src/main.mjs', 'src/config.mjs', 'src/style.css', 'assets/README.md', 'references/README.md',
     'assets/runtime/.gitkeep', 'builds/README.md', 'archive/README.md', 'scripts/build.mjs', 'maintenance/build-support.mjs', 'tests/pipeline.test.mjs',
-    'tests/build.integration.mjs'];
+    'tests/build.integration.mjs', 'tests/seeded-runner.mjs', 'balance/README.md'];
   for (const file of projectFiles) {
     let content = fs.readFileSync(path.join(SOURCE, 'template/project', file), 'utf8').replace(/\r\n/g, '\n');
     if (file === 'src/config.mjs') content = content.replace('__PROJECT_NAME_JSON__', JSON.stringify(name));
